@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI 人格测试 - 荣格八维深度分析</title>
+    <style>
+        :root {
+            --primary: #6C5CE7;
+            --primary-light: #A29BFE;
+            --primary-dark: #4A3DB5;
+            --accent: #FD79A8;
+            --accent-light: #FDCB6E;
+            --bg: #F8F9FE;
+            --card: #FFFFFF;
+            --text: #2D3436;
+            --text-light: #636E72;
+            --text-lighter: #B2BEC3;
+            --border: #DFE6E9;
+            --success: #00B894;
+            --gradient-1: linear-gradient(135deg, #6C5CE7, #A29BFE);
+            --gradient-2: linear-gradient(135deg, #FD79A8, #FDCB6E);
+            --gradient-3: linear-gradient(135deg, #00B894, #00CEC9);
+            --shadow: 0 10px 40px rgba(108, 92, 231, 0.15);
+            --shadow-lg: 0 20px 60px rgba(108, 92, 231, 0.2);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -30%;
+            width: 160%;
+            height: 160%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(108, 92, 231, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(253, 121, 168, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0, 184, 148, 0.04) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ========== 密码锁页面 ========== */
+        .password-page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeInUp 0.8s ease;
+        }
+        .password-page.active {
+            display: flex;
+        }
+
+        .lock-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #2D3436, #636E72);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .password-page h1 {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+
+        .password-page .lock-desc {
+            font-size: 1em;
+            color: var(--text-light);
+            margin-bottom: 32px;
+            max-width: 420px;
+            line-height: 1.6;
+        }
+
+        .password-input-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .password-input-wrap input {
+            width: 100%;
+            padding: 16px 56px 16px 20px;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            font-size: 1.1em;
+            background: var(--card);
+            color: var(--text);
+            outline: none;
+            transition: var(--transition);
+            font-family: inherit;
+            letter-spacing: 2px;
+        }
+
+        .password-input-wrap input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108,92,231,0.1);
+        }
+
+        .password-input-wrap input.error {
+            border-color: #E17055;
+            animation: shake 0.5s ease;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 8px;
+            color: var(--text-lighter);
+            transition: var(--transition);
+        }
+        .password-toggle:hover { color: var(--text); }
+
+        .password-error {
+            color: #E17055;
+            font-size: 0.9em;
+            margin-top: 12px;
+            min-height: 20px;
+            font-weight: 500;
+        }
+
+        .btn-unlock {
+            margin-top: 20px;
+            padding: 14px 48px;
+        }
+
+        /* ========== 欢迎页 ========== */
+        .welcome-page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeInUp 0.8s ease;
+        }
+        .welcome-page.active {
+            display: flex;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .logo-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--gradient-1);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .welcome-page h1 {
+            font-size: 2.8em;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .welcome-page .subtitle {
+            font-size: 1.15em;
+            color: var(--text-light);
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        .feature-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 660px;
+        }
+
+        .feature-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px 18px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .feature-card .icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            font-size: 1em;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .feature-card p {
+            font-size: 0.85em;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 8px 30px rgba(108, 92, 231, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(108, 92, 231, 0.45);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary-light);
+        }
+
+        .btn-outline:hover {
+            background: rgba(108, 92, 231, 0.05);
+        }
+
+        .btn-sm {
+            padding: 10px 24px;
+            font-size: 0.9em;
+        }
+
+        /* ========== 测试页 ========== */
+        .test-page {
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .test-page.active {
+            display: block;
+        }
+        .welcome-page.active {
+            display: flex;
+        }
+        .result-page.active {
+            display: block;
+        }
+
+        .test-header {
+            position: sticky;
+            top: 0;
+            background: rgba(248, 249, 254, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 20px 0;
+            z-index: 100;
+            border-bottom: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .test-header.scrolled {
+            border-bottom-color: var(--border);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.03);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-text {
+            font-size: 0.9em;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-1);
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 40px;
+            margin: 24px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .question-number {
+            font-size: 0.85em;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 1.35em;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--bg);
+            border: 2px solid transparent;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1em;
+            text-align: left;
+            color: var(--text);
+            font-family: inherit;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-light);
+            background: white;
+            transform: translateX(4px);
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.06);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .option-dot {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8em;
+            color: white;
+            transition: var(--transition);
+        }
+
+        .dot-agree { background: #00B894; }
+        .dot-slightly { background: #55EFC4; }
+        .dot-neutral { background: #B2BEC3; }
+        .dot-disagree { background: #FAB1A0; }
+        .dot-strongly { background: #E17055; }
+
+        .option-btn.selected .option-dot {
+            transform: scale(1.2);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-back {
+            background: white;
+            color: var(--text-light);
+            border: 1px solid var(--border);
+        }
+
+        .btn-back:hover {
+            background: var(--bg);
+        }
+
+        /* ========== 结果页 ========== */
+        .result-page {
+            display: none;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .result-hero {
+            text-align: center;
+            padding: 50px 30px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-1);
+        }
+
+        .result-type-badge {
+            display: inline-block;
+            background: var(--gradient-1);
+            color: white;
+            font-size: 4em;
+            font-weight: 900;
+            padding: 16px 40px;
+            border-radius: var(--radius);
+            letter-spacing: 4px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .result-type-name {
+            font-size: 1.6em;
+            color: var(--primary-dark);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-type-nickname {
+            font-size: 1.1em;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        /* 维度条 */
+        .dimension-section {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+
+        .dimension-section h3 {
+            font-size: 1.25em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dimension-bar {
+            margin-bottom: 24px;
+        }
+
+        .dimension-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .dimension-track {
+            height: 14px;
+            background: var(--bg);
+            border-radius: 7px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dimension-fill-left {
+            height: 100%;
+            border-radius: 7px 0 0 7px;
+            position: absolute;
+            left: 0;
+            transition: width 1s ease;
+        }
+
+        .dimension-fill-right {
+            height: 100%;
+            border-radius: 0 7px 7px 0;
+            position: absolute;
+            right: 0;
+            transition: width 1s ease;
+        }
+
+        .dimension-marker {
+            position: absolute;
+            top: -6px;
+            width: 26px;
+            height: 26px;
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            transition: left 1s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .dimension-percent {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75em;
+            color: var(--text-lighter);
+            margin-top: 4px;
+        }
+
+        /* 荣格八维 */
+        .cognitive-section {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+
+        .cognitive-section h3 {
+            font-size: 1.25em;
+            margin-bottom: 8px;
+        }
+
+        .cognitive-section .desc {
+            color: var(--text-light);
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+
+        .function-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .function-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .function-label {
+            width: 50px;
+            font-weight: 700;
+            font-size: 0.95em;
+            text-align: right;
+            color: var(--text);
+        }
+
+        .function-name {
+            width: 90px;
+            font-size: 0.8em;
+            color: var(--text-light);
+        }
+
+        .function-track-wrap {
+            flex: 1;
+            height: 22px;
+            background: var(--bg);
+            border-radius: 11px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .function-fill {
+            height: 100%;
+            border-radius: 11px;
+            transition: width 1.2s ease;
+            position: relative;
+        }
+
+        .function-score {
+            width: 40px;
+            font-weight: 700;
+            font-size: 0.9em;
+            color: var(--text);
+        }
+
+        .function-fill.dominant { background: linear-gradient(90deg, #6C5CE7, #A29BFE); }
+        .function-fill.auxiliary { background: linear-gradient(90deg, #A29BFE, #C4B5FD); }
+        .function-fill.tertiary { background: linear-gradient(90deg, #FD79A8, #FAB1A0); }
+        .function-fill.inferior { background: linear-gradient(90deg, #FAB1A0, #DFE6E9); }
+
+        .function-stack-info {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+        }
+
+        .function-stack-info h4 {
+            margin-bottom: 12px;
+            color: var(--primary-dark);
+        }
+
+        .stack-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95em;
+        }
+
+        .stack-item:last-child {
+            border-bottom: none;
+        }
+
+        .stack-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 700;
+            color: white;
+        }
+
+        .badge-dom { background: #6C5CE7; }
+        .badge-aux { background: #A29BFE; color: #2D3436; }
+        .badge-ter { background: #FD79A8; }
+        .badge-inf { background: #B2BEC3; color: #2D3436; }
+
+        /* 性格描述 */
+        .personality-desc {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+
+        .personality-desc h3 {
+            font-size: 1.25em;
+            margin-bottom: 16px;
+        }
+
+        .personality-desc p {
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .trait-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .trait-tag {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            background: rgba(108, 92, 231, 0.08);
+            color: var(--primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding-bottom: 40px;
+        }
+
+        /* 子维度分析 */
+        .subdim-group {
+            margin-bottom: 24px;
+        }
+        .subdim-group-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95em;
+            color: var(--text);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .subdim-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .subdim-item {
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            transition: var(--transition);
+        }
+        .subdim-item:hover {
+            background: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+        .subdim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .subdim-name {
+            font-weight: 600;
+            font-size: 0.9em;
+            color: var(--text);
+        }
+        .subdim-score {
+            font-weight: 800;
+            font-size: 0.95em;
+        }
+        .subdim-track {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .subdim-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1.2s ease;
+        }
+        .subdim-desc {
+            font-size: 0.75em;
+            color: var(--text-lighter);
+            line-height: 1.4;
+        }
+
+        /* 职业报告 */
+        .career-section {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+        .career-section h3 {
+            font-size: 1.25em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .career-block {
+            margin-bottom: 20px;
+        }
+        .career-block h4 {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95em;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+        .career-block p {
+            color: var(--text-light);
+            line-height: 1.8;
+            font-size: 0.93em;
+        }
+        .career-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .career-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .career-tag {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.9em;
+            font-weight: 600;
+            background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(253,121,168,0.1));
+            color: var(--primary-dark);
+            border: 1px solid rgba(108,92,231,0.15);
+            transition: var(--transition);
+        }
+        .career-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108,92,231,0.15);
+        }
+        .career-block.highlight {
+            background: linear-gradient(135deg, rgba(253,203,110,0.15), rgba(253,121,168,0.08));
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            border: 1px solid rgba(253,203,110,0.3);
+        }
+
+        /* 响应式 */
+        @media (max-width: 640px) {
+            .feature-cards {
+                grid-template-columns: 1fr;
+            }
+            .welcome-page h1 {
+                font-size: 2em;
+            }
+            .result-type-badge {
+                font-size: 2.5em;
+                padding: 12px 24px;
+            }
+            .question-card {
+                padding: 24px 20px;
+            }
+            .question-text {
+                font-size: 1.15em;
+            }
+            .function-bar-item {
+                flex-wrap: wrap;
+            }
+            .function-label, .function-name {
+                width: auto;
+                text-align: left;
+            }
+            .function-track-wrap {
+                min-width: 120px;
+            }
+            .subdim-grid {
+                grid-template-columns: 1fr;
+            }
+            .career-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Toast 提示 */
+        .toast-msg {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: #E17055;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.95em;
+            z-index: 9999;
+            box-shadow: 0 8px 30px rgba(225, 112, 85, 0.4);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+        .toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 抖动动画 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-6px); }
+            20%, 40%, 60%, 80% { transform: translateX(6px); }
+        }
+
+        /* 打印样式 */
+        @media print {
+            .action-buttons, .btn, .nav-buttons { display: none; }
+            .result-page { display: block !important; }
+            .welcome-page, .test-page { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ==================== 密码锁页面 ==================== -->
+        <div class="password-page active" id="passwordPage">
+            <div class="lock-icon">🔒</div>
+            <h1>私人网站 · 密码保护</h1>
+            <p class="lock-desc">这是baiyu的私人MBTI测试网站，进入前请输入密码。</p>
+            <div class="password-input-wrap">
+                <input type="password" id="passwordInput" placeholder="请输入密码" 
+                       onkeydown="if(event.key==='Enter')checkPassword()" autocomplete="off">
+                <button class="password-toggle" id="passwordToggle" onclick="togglePassword()" title="显示/隐藏密码">👁️</button>
+            </div>
+            <p class="password-error" id="passwordError"></p>
+            <button class="btn btn-primary btn-unlock" onclick="checkPassword()">
+                🔓 解锁进入
+            </button>
+        </div>
+
+        <!-- ==================== 欢迎页 ==================== -->
+        <div class="welcome-page" id="welcomePage">
+            <div class="logo-icon">🧠</div>
+            <h1>MBTI 人格测试</h1>
+            <p class="subtitle">基于荣格八维理论 · 170题深度分析 · 20项子维度+职业报告</p>
+            
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="icon">📊</div>
+                    <h3>170 道题目</h3>
+                    <p>含20项子维度分析，精准评估你的性格偏好</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🧩</div>
+                    <h3>荣格八维</h3>
+                    <p>深度分析八大认知功能，揭示思维底层模式</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">💼</div>
+                    <h3>职业报告</h3>
+                    <p>性格描述 + 子维度分析 + 职业发展建议</p>
+                </div>
+            </div>
+            
+            <p style="color: var(--text-lighter); font-size: 0.85em; margin-bottom: 24px;">
+                预计用时：18-25 分钟 · 请根据真实感受作答
+            </p>
+            
+            <button class="btn btn-primary" onclick="startTest()">
+                开始测试 →
+            </button>
+        </div>
+
+        <!-- ==================== 测试页 ==================== -->
+        <div class="test-page" id="testPage">
+            <div class="test-header" id="testHeader">
+                <div class="progress-info">
+                    <span class="progress-text" id="progressText">第 1 / 150 题</span>
+                    <span class="progress-text" id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="question-card" id="questionCard">
+                <div class="question-number" id="questionNumber">问题 1 / 150</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options-group" id="optionsGroup"></div>
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="btn btn-back btn-sm" id="btnPrev" onclick="prevQuestion()" style="visibility: hidden;">
+                    ← 上一题
+                </button>
+                <button class="btn btn-primary btn-sm" id="btnNext" onclick="nextQuestion()">
+                    下一题 →
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 结果页 ==================== -->
+        <div class="result-page" id="resultPage">
+            <div class="result-hero" id="resultHero"></div>
+            <div class="dimension-section" id="dimensionSection"></div>
+            <div class="cognitive-section" id="cognitiveSection"></div>
+            <div class="dimension-section" id="subdimSection"></div>
+            <div class="personality-desc" id="personalitySection"></div>
+            <div class="career-section" id="careerSection"></div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="restartTest()">重新测试</button>
+                <button class="btn btn-outline" onclick="window.print()">打印报告</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="results.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
